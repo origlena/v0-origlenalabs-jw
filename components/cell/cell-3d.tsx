@@ -43,7 +43,7 @@ function CellularParticles({ color, count = 50 }: { color: string; count?: numbe
   return (
     <points ref={points}>
       <bufferGeometry>
-        <bufferAttribute attach="attributes-position" count={particles.length / 3} array={particles} itemSize={3} />
+        <bufferAttribute args={[particles, 3]} attach="attributes-position" />
       </bufferGeometry>
       <pointsMaterial size={0.02} color={color} transparent opacity={0.6} sizeAttenuation />
     </points>

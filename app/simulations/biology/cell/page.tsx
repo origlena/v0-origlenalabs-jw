@@ -1,13 +1,27 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import dynamic from "next/dynamic"
 import { Navigation } from "@/components/navigation"
-import { Cell3D } from "@/components/cell/cell-3d"
+import { ScenePoster } from "@/components/3d/scene-poster"
+import { SceneErrorBoundary } from "@/components/3d/scene-error-boundary"
+import { SceneWebGLGate } from "@/components/3d/scene-webgl-gate"
 import { ControlPanel } from "@/components/cell/control-panel"
 import { InfoPanel } from "@/components/cell/info-panel"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
+
+const Cell3D = dynamic(() => import("@/components/cell/cell-3d").then((module) => module.Cell3D), {
+  ssr: false,
+  loading: () => (
+    <ScenePoster
+      src="/3d-cell-structure-organelles-colorful.jpg"
+      alt="Illustration of a colorful 3D cell and its organelles"
+      title="Loading the cell model"
+    />
+  ),
+})
 
 export default function CellSimulationPage() {
   const [cellType, setCellType] = useState<"animal" | "plant">("animal")
@@ -132,15 +146,42 @@ export default function CellSimulationPage() {
 
           {/* 3D Canvas */}
           <div className="flex-1 relative">
-            <Cell3D
-              cellType={cellType}
-              selectedOrganelle={selectedOrganelle}
-              onSelectOrganelle={setSelectedOrganelle}
-              showLabels={showLabels}
-              showMembranes={showMembranes}
-              crossSection={crossSection}
-              rotationSpeed={rotationSpeed}
-            />
+            <SceneWebGLGate
+              loadingFallback={
+                <ScenePoster
+                  src="/3d-cell-structure-organelles-colorful.jpg"
+                  alt="Illustration of a colorful 3D cell and its organelles"
+                  title="Loading the cell model"
+                />
+              }
+              unsupportedFallback={
+                <ScenePoster
+                  src="/3d-cell-structure-organelles-colorful.jpg"
+                  alt="Illustration of a colorful 3D cell and its organelles"
+                  title="Interactive 3D preview unavailable"
+                />
+              }
+            >
+              <SceneErrorBoundary
+                fallback={
+                  <ScenePoster
+                    src="/3d-cell-structure-organelles-colorful.jpg"
+                    alt="Illustration of a colorful 3D cell and its organelles"
+                    title="Interactive 3D preview unavailable"
+                  />
+                }
+              >
+                <Cell3D
+                  cellType={cellType}
+                  selectedOrganelle={selectedOrganelle}
+                  onSelectOrganelle={setSelectedOrganelle}
+                  showLabels={showLabels}
+                  showMembranes={showMembranes}
+                  crossSection={crossSection}
+                  rotationSpeed={rotationSpeed}
+                />
+              </SceneErrorBoundary>
+            </SceneWebGLGate>
 
             {/* Cell Type Badge */}
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2">
